@@ -87,4 +87,4 @@
         const risposta = await fetch(URL_NOTIZIE);
         if (!risposta.ok) throw new Error('Risposta HTTP non valida per le notizie');
         const testoCsv = await risposta.text();
-        if (typeof Papa === 'undefined') throw new Error('Papa Parse non
+        if (typeof Papa === 'undefined') throw new Error('Papa Parse non disponibile');
