@@ -87,4 +87,54 @@
         const risposta = await fetch(URL_NOTIZIE);
         if (!risposta.ok) throw new Error('Risposta HTTP non valida per le notizie');
         const testoCsv = await risposta.text();
-        if (typeof Papa === 'undefined') throw new Error('Papa Parse non disponibile');
+        if (typeof Papa === 'undefined') throw new Error('Papa Parse non caricato');
+
+        const parsed = Papa.parse(testoCsv, {
+          header: true,
+          skipEmptyLines: true
+        });
+
+        const righe = (parsed.data || [])
+          .filter(riga => riga && String(riga.titolo || '').trim() && String(riga.link || '').trim())
+          .slice(0, 5);
+
+        elencoNotizie.replaceChildren();
+
+        if (righe.length === 0) {
+          messaggioNotizie.textContent = 'Nessuna notizia disponibile al momento.';
+          return;
+        }
+
+        messaggioNotizie.textContent = '';
+        for (const notizia of righe) {
+          const item = document.createElement('li');
+          const titoloTesto = String(notizia.titolo).trim();
+          const linkUrl = String(notizia.link).trim();
+          const dataFormattata = formattaDataItaliana(notizia.data);
+
+          if (dataFormattata) {
+            const spanData = document.createElement('span');
+            spanData.textContent = dataFormattata + ' — ';
+            item.appendChild(spanData);
+          }
+
+          const a = document.createElement('a');
+          a.href = linkUrl;
+          a.textContent = titoloTesto;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          item.appendChild(a);
+
+          elencoNotizie.appendChild(item);
+        }
+      } catch (errore) {
+        elencoNotizie.replaceChildren();
+        messaggioNotizie.textContent = 'Non è stato possibile caricare le notizie al momento.';
+        console.error('Errore caricamento notizie:', errore);
+      }
+    }
+
+    caricaNotizie();
+  </script>
+</body>
+</html>
