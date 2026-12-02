@@ -78,29 +78,13 @@
     }
 
     async function caricaNotizie() {
+      if (!URL_NOTIZIE || URL_NOTIZIE.startsWith('INCOLLA_QUI')) {
+        messaggioNotizie.textContent = 'Le notizie non sono al momento disponibili.';
+        return;
+      }
+
       try {
         const risposta = await fetch(URL_NOTIZIE);
         if (!risposta.ok) throw new Error('Risposta HTTP non valida per le notizie');
         const testoCsv = await risposta.text();
-        if (typeof Papa === 'undefined') throw new Error('Papa Parse non caricato');
-
-        const parsed = Papa.parse(testoCsv, {
-          header: true,
-          skipEmptyLines: true
-        });
-
-        const righe = (parsed.data || [])
-          .filter(riga => riga && String(riga.titolo || '').trim() && String(riga.link || '').trim())
-          .slice(0, 5);
-
-        elencoNotizie.replaceChildren();
-
-        if (righe.length === 0) {
-          messaggioNotizie.textContent = 'Nessuna notizia disponibile al momento.';
-          return;
-        }
-
-        messaggioNotizie.textContent = '';
-        for (const notizia of righe) {
-          const item = document.createElement('li');
-          const titoloTesto = String
+        if (typeof Papa === 'undefined') throw new Error('Papa Parse non
